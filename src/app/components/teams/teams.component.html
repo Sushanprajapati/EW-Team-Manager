@@ -1,0 +1,23 @@
+<div class="container">
+  <h2>Teams</h2>
+  <div *ngIf="teams.length > 0; else noTeams">
+    <div *ngFor="let team of teams; let i = index" class="card mt-3">
+      <div class="card-header">
+        <h3>Team {{ i + 1 }}</h3>
+      </div>
+      <div class="card-body">
+        <ul>
+          <li *ngFor="let player of team">
+            {{ player.name }} ({{ player.position }}, Rating: {{ player.rating }})
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <ng-template #noTeams>
+    <p>No teams have been formed yet. Please try reshuffling.</p>
+  </ng-template>
+  <button (click)="reshuffleTeams()" class="btn btn-secondary mt-3">
+    Reshuffle Teams
+  </button>
+</div>

@@ -1,1 +1,214 @@
-/* You can add global styles to this file, and also import other style files */
+@import '~bootstrap/dist/css/bootstrap.min.css';
+@import "~primeng/resources/primeng.min.css";
+@import "~primeng/resources/themes/lara-dark-blue/theme.css";
+@import '~primeicons/primeicons.css';
+
+body {
+  font-family: 'Roboto', sans-serif;
+  margin: 0;
+  padding: 0;
+  background: linear-gradient(to right, #A7C7E7, #FAFAFA);
+}
+
+.container {
+  margin: 30px auto;
+  max-width: 800px;
+  .logo {
+    height: 140px;
+    width: 140px;
+  }
+  p {
+    letter-spacing: 1.5px;
+    margin-top: 2rem;
+    font-size: 17px;
+    font-weight: 525;
+  }
+}
+
+.div-align-center {
+  text-align: center;
+  a {
+    cursor: pointer;
+  }
+  a:hover svg path{
+    fill: rgba(222, 31, 31, 0.8);
+    transition: 0.25s ease-in;
+  }
+}
+
+.table {
+  border-collapse: separate;
+  border-spacing: 0;
+  overflow: hidden;
+  border-radius: 10px;
+}
+
+.table-container {
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.table thead {
+  background-color: #f8f9fa;
+  border-bottom: 2px solid #dee2e6;
+}
+
+.table tbody tr {
+  cursor: pointer;
+  transition: background-color 0.2s ease-in-out;
+}
+
+.table tbody tr:hover {
+  background-color: #f1f1f1;
+}
+
+.search-box .form-control {
+  border-radius: 5px;
+  border: 1px solid #ced4da;
+  padding: 0.5rem;
+  font-size: 1rem;
+}
+
+h2 {
+  text-align: center;
+  margin-bottom: 20px;
+  letter-spacing: 1px;
+  font-size: 30px;
+}
+
+.spinner-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(255, 255, 255, 0.8); /* semi transparent background */
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 9999; /* Makes sure the overlay is on top of other content */
+}
+
+.spinner-border {
+  width: 3rem;
+  height: 3rem;
+  border-width: 0.5rem;
+}
+
+/* Modal Styling Starts */
+.modal-backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 1040;
+}
+
+.modal {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 1050;
+  max-width: 400px;
+  transition: transform 0.3s ease;
+  border-radius: 10px;
+  margin: 10vh auto; /* Center the modal vertically */
+}
+
+.modal-content {
+  padding: 5px !important;
+}
+
+.modal-title {
+  font-size: 18px;
+}
+
+.modal.fade.show {
+  display: block;
+}
+
+.modal-dialog {
+  margin: 0;
+}
+
+/* Zoom Animation for modal*/
+@keyframes zoomInOut {
+  0%, 100% {
+    transform: translate(-50%, -50%) scale(1);
+  }
+  50% {
+    transform: translate(-50%, -50%) scale(1.05);
+  }
+}
+
+.modal.zoom {
+  animation: zoomInOut 0.3s ease;
+}
+
+.modal-content {
+  padding: 20px;
+  border-radius: 10px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+}
+
+.modal-header .close {
+  font-size: 1.5rem;
+  line-height: 1;
+  border: none;
+  background: none;
+}
+
+/* Mobile Devices - Reduce Modal Width */
+@media (max-width: 768px) {
+  .modal {
+    max-width: 90%;
+    margin: 15vh auto; /* Adjust vertical positioning */
+  }
+}
+
+/* Modal Styling Ends */
+
+.card {
+  border: 1px solid #ddd;
+  border-radius: 5px;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+}
+
+.card-header {
+  background-color: #007bff;
+  color: white;
+  padding: 10px;
+  border-bottom: 1px solid #ddd;
+}
+
+.card-body ul {
+  list-style-type: none;
+  padding: 0;
+}
+
+.card-body li {
+  padding: 5px 0;
+  border-bottom: 1px solid #ddd;
+}
+
+.card-body li:last-child {
+  border-bottom: none;
+}
+
+/* Media Query for mobile devices */
+@media (max-width: 767px) {
+  .p-toast{
+    max-width: 90%; /* Reduce width on mobile */
+    width: 90%; /* Set width to 90% for mobile */
+  }
+}
+
+/* For even smaller screens */
+@media (max-width: 480px) {
+  .p-toast{
+    max-width: 85%; /* Even smaller for very small screens */
+    width: 85%; /* Make the toast box smaller */
+  }
+}

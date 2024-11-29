@@ -7,4 +7,9 @@ import { Component } from '@angular/core';
 })
 export class AppComponent {
   title = 'ew-team-manager';
+
+  constructor() {}
+
+  ngOnInit(): void {}
+
 }

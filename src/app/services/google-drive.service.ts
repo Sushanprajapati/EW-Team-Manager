@@ -16,8 +16,15 @@ export class GoogleDriveService {
 
   constructor(private http: HttpClient,
               private router: Router) {
+    this.loadGoogleApi();
     this.initializeTokenClient();
     this.loadTokenFromLocalStorage(); // Load the token from localStorage on service initialization
+  }
+
+  loadGoogleApi() {
+    if (typeof google === 'undefined') {
+      return;
+    }
   }
 
   // Initialize the GIS token client
@@ -93,17 +100,17 @@ export class GoogleDriveService {
           headers,
           responseType: 'text',
         })
-        .subscribe(
-          (response) => {
-            console.log('File loaded successfully:', response);
-            observer.next(response);
-            observer.complete();
-          },
-          (error) => {
-            console.error('Error loading file:', error);
-            observer.error(error);
-          }
-        );
+        .subscribe( {
+        next: (response: any) => {
+        console.log('File loaded successfully:', response);
+        observer.next(response);
+        observer.complete();
+      },
+      error: (error: any) => {
+        console.error('Error loading file:', error);
+        observer.error(error);
+      }
+        });
     });
   }
 
@@ -145,15 +152,16 @@ export class GoogleDriveService {
           multipartRequestBody,
           { headers }
         )
-        .subscribe(
-          (response) => {
-            console.log('File updated successfully:', response);
-            observer.next(response);
-            observer.complete();
-          },
-          (error) => {
-            console.error('Error updating file:', error);
-            observer.error(error);
+        .subscribe({
+            next: (response: any) => {
+              console.log('File updated successfully:', response);
+              observer.next(response);
+              observer.complete();
+            },
+            error: (error: any) => {
+              console.error('Error updating file:', error);
+              observer.error(error);
+            }
           }
         );
     });

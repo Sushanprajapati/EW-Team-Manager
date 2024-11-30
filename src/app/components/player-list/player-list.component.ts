@@ -49,6 +49,10 @@ export class PlayerListComponent implements OnInit {
     );
   }
 
+  findTotalPlayers(): number {
+    return this.players?.filter((val) => val?.available === 'yes').length;
+  }
+
   signOut(): void {
     // Clear localStorage
     localStorage.removeItem('accessToken');

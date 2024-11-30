@@ -1,9 +1,15 @@
 <div class="container">
+  <!--  Spinner  -->
+  <div *ngIf="isLoading" class="spinner-overlay">
+    <div class="spinner-grow text-primary" role="status">
+    </div>
+  </div>
+
   <h2>Teams</h2>
   <div *ngIf="teams.length > 0; else noTeams">
     <div *ngFor="let team of teams; let i = index" class="card mt-3">
-      <div class="card-header">
-        <h3>Team {{ i + 1 }}</h3>
+      <div class="card-header" [ngClass]="getTeamHeaderClass(i)">
+        <h3>Team {{ getTeamName(i) }}</h3>
       </div>
       <div class="card-body">
         <ul>

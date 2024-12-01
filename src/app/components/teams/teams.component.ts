@@ -31,6 +31,10 @@ export class TeamsComponent implements OnInit {
     });
   }
 
+  goBack(): void {
+    this.router.navigate(['players']);
+  }
+
   reshuffleTeams(): void {
     window.location.reload();
   }
@@ -38,13 +42,13 @@ export class TeamsComponent implements OnInit {
   getTeamHeaderClass(ind: number): string {
     switch (ind % 4) {
       case 0:
-        return 'team-blue';
-      case 1:
         return 'team-red';
-      case 2:
-        return 'team-black';
-      case 3:
+      case 1:
         return 'team-green';
+      case 2:
+        return 'team-blue';
+      case 3:
+        return 'team-black';
       default:
         return '';
     }
@@ -70,12 +74,21 @@ export class TeamsComponent implements OnInit {
     // Fetch available players
     const availablePlayers = players.filter((player: any) => player.available.toLowerCase() === 'yes');
 
+    // Number of teams (2 if available players less than 28)
+    const teamCount = availablePlayers.length < 28 ? 2 : 4;
+    const teams: any[][] = Array.from({ length: teamCount }, () => []);
+
+    // If there are not enough players, distribute them directly and return
+    // handle edge case :: if players <= 13
+    if (availablePlayers.length <= 13) {
+      availablePlayers.forEach((player, index) => {
+        teams[index % teamCount].push(player);
+      });
+      return teams;
+    }
+
     // Group players by position
     const positionGroups = this.groupByPosition(availablePlayers);
-
-    // Number of teams
-    const teamCount = 4;
-    const teams: any[][] = Array.from({ length: teamCount }, () => []);
 
     // Shuffle the position groups for randomness
     Object.values(positionGroups).forEach(group => this.shuffle(group));
@@ -85,6 +98,11 @@ export class TeamsComponent implements OnInit {
 
     // Balance teams by total ratings
     this.balanceTeams(teams);
+
+    // Sort players by position within each team
+    teams.forEach(team => {
+      team.sort((a: any, b: any) => a.position.localeCompare(b.position));
+    });
 
     return teams;
   }

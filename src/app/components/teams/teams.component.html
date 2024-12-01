@@ -5,25 +5,45 @@
     </div>
   </div>
 
-  <h2>Teams</h2>
-  <div *ngIf="teams.length > 0; else noTeams">
-    <div *ngFor="let team of teams; let i = index" class="card mt-3">
-      <div class="card-header" [ngClass]="getTeamHeaderClass(i)">
-        <h3>Team {{ getTeamName(i) }}</h3>
-      </div>
-      <div class="card-body">
-        <ul>
-          <li *ngFor="let player of team">
-            {{ player.name }} ({{ player.position }}, Rating: {{ player.rating }})
-          </li>
-        </ul>
+  <h2 class="custom-h2">Teams</h2>
+  <div *ngIf="teams.length > 0; else noTeams" class="container">
+    <div class="row">
+      <div *ngFor="let team of teams; let i = index" class="col-12 col-md-6">
+        <div class="card mt-4">
+          <div class="card-header" [ngClass]="getTeamHeaderClass(i)">
+            <h3>Team {{ getTeamName(i) }}</h3>
+          </div>
+          <div class="card-body">
+            <table class="table table-borderless">
+              <thead>
+              <tr>
+                <th></th>
+                <th>Name</th>
+                <th>Position</th>
+              </tr>
+              </thead>
+              <tbody>
+              <tr *ngFor="let player of team; let j = index">
+                <td>{{j + 1}}.</td>
+                <td>{{ player.name }}</td>
+                <td>{{ player.position }}</td>
+              </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
       </div>
     </div>
   </div>
   <ng-template #noTeams>
     <p>No teams have been formed yet. Please try reshuffling.</p>
   </ng-template>
-  <button (click)="reshuffleTeams()" class="btn btn-secondary mt-3">
-    Reshuffle Teams
-  </button>
+  <div class="d-flex justify-content-between">
+    <button (click)="goBack()" class="btn btn-primary mt-3">
+      View Players
+    </button>
+    <button (click)="reshuffleTeams()" class="btn btn-secondary mt-3">
+      Reshuffle Teams
+    </button>
+  </div>
 </div>

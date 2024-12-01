@@ -16,35 +16,39 @@ export class GoogleDriveService {
 
   constructor(private http: HttpClient,
               private router: Router) {
-    this.loadGoogleApi();
     this.initializeTokenClient();
     this.loadTokenFromLocalStorage(); // Load the token from localStorage on service initialization
   }
 
-  loadGoogleApi() {
-    if (typeof google === 'undefined') {
-      return;
-    }
+  private waitForGoogleApi(callback: () => void): void {
+    const interval = setInterval(() => {
+      if (typeof google !== 'undefined') {
+        clearInterval(interval);
+        callback();
+      }
+    }, 100); // Check every 100ms
   }
 
   // Initialize the GIS token client
   private initializeTokenClient(): void {
-    this.tokenClient = google.accounts.oauth2.initTokenClient({
-      client_id: this.CLIENT_ID,
-      scope: this.SCOPES,
-      callback: (tokenResponse: any) => {
-        this.accessToken = tokenResponse.access_token;
-        this.tokenExpiryTime = Date.now() + (tokenResponse.expires_in * 1000);
-        console.log('Access token acquired:', this.accessToken);
+    this.waitForGoogleApi(() => {
+      this.tokenClient = google.accounts.oauth2.initTokenClient({
+        client_id: this.CLIENT_ID,
+        scope: this.SCOPES,
+        callback: (tokenResponse: any) => {
+          this.accessToken = tokenResponse.access_token;
+          this.tokenExpiryTime = Date.now() + (tokenResponse.expires_in * 1000);
+          console.log('Access token acquired:', this.accessToken);
 
-        if (typeof this.accessToken === "string") {
-          localStorage.setItem('accessToken', this.accessToken);
-        }
-        localStorage.setItem('tokenExpiryTime', this.tokenExpiryTime.toString());
+          if (typeof this.accessToken === "string") {
+            localStorage.setItem('accessToken', this.accessToken);
+          }
+          localStorage.setItem('tokenExpiryTime', this.tokenExpiryTime.toString());
 
-        // Redirect to the 'players' page after successful authentication
-        this.router.navigate(['players']);
-      },
+          // Redirect to the 'players' page after successful authentication
+          this.router.navigate(['players']);
+        },
+      });
     });
   }
 

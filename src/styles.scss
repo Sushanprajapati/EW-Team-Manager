@@ -182,26 +182,17 @@ h2 {
   box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
 }
 
+.card-body {
+  padding: 0 0 0 5px;
+}
+
 .card-header {
   background-color: #007bff;
   color: white;
-  padding: 10px;
+  padding-left: 2.5rem;
   border-bottom: 1px solid #ddd;
 }
 
-.card-body ul {
-  list-style-type: none;
-  padding: 0;
-}
-
-.card-body li {
-  padding: 5px 0;
-  border-bottom: 1px solid #ddd;
-}
-
-.card-body li:last-child {
-  border-bottom: none;
-}
 
 /* Media Query for mobile devices */
 @media (max-width: 767px) {

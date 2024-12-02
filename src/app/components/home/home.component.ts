@@ -11,6 +11,7 @@ import {Router} from "@angular/router";
 export class HomeComponent implements OnInit {
   fileId = environment.fileId; // Replace with your file ID from Google Drive
   fileContent: string | null = null;
+  isLoading: boolean = false;
 
   constructor(private googleDriveService: GoogleDriveService,
               private router: Router) {}
@@ -19,22 +20,14 @@ export class HomeComponent implements OnInit {
 
   // Authenticate user
   authenticate(): void {
+    this.isLoading = true;
     this.googleDriveService.authenticate().subscribe({
       next: () => {
         console.log('Authentication successful');
+        this.isLoading = false;
         this.router.navigate(['players']);
       },
       error: (error) => console.error('Authentication failed', error),
-    });
-  }
-
-  // Update file content on Google Drive
-  updateFileContent(fileId: string, content: string): void {
-    this.googleDriveService.updateFile(fileId, content).subscribe({
-      next: (response) => {
-        console.log('File updated:', response);
-      },
-      error: (error) => console.error('Error updating file:', error),
     });
   }
 }

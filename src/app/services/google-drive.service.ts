@@ -38,7 +38,7 @@ export class GoogleDriveService {
         callback: (tokenResponse: any) => {
           this.accessToken = tokenResponse.access_token;
           this.tokenExpiryTime = Date.now() + (tokenResponse.expires_in * 1000);
-          console.log('Access token acquired:', this.accessToken);
+          // console.log('Access token acquired:', this.accessToken);
 
           if (typeof this.accessToken === "string") {
             localStorage.setItem('accessToken', this.accessToken);
@@ -66,7 +66,6 @@ export class GoogleDriveService {
 
   // Check if the token is expired
   private isTokenExpired(): boolean {
-    console.log(this.tokenExpiryTime);
     return this.tokenExpiryTime ? Date.now() >= this.tokenExpiryTime : true; // Check if current time exceeds expiry time
   }
 
@@ -106,7 +105,7 @@ export class GoogleDriveService {
         })
         .subscribe( {
         next: (response: any) => {
-        console.log('File loaded successfully:', response);
+        // console.log('File loaded successfully:', response);
         observer.next(response);
         observer.complete();
       },
@@ -158,7 +157,6 @@ export class GoogleDriveService {
         )
         .subscribe({
             next: (response: any) => {
-              console.log('File updated successfully:', response);
               observer.next(response);
               observer.complete();
             },

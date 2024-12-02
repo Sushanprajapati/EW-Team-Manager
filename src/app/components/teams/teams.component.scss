@@ -17,3 +17,90 @@
 .custom-h2 {
   margin-bottom: -2rem;
 }
+
+.custom-h4 {
+  font-size: 16px;
+}
+
+.custom-button {
+  background-color: #5F9EA0;
+  border: 2px solid #5F9EA0;
+}
+
+.custom-button:hover {
+  background-color: #4b7e80;
+  transition: 0.2s ease-in-out;
+  border: 2px solid #4b7e80;
+}
+
+.custom-modal {
+  .custom-modal-dialog {
+    @media (min-width: 576px) {
+      max-width: 80%; /* Adjust the width for larger screens */
+    }
+
+    @media (max-width: 576px) {
+      max-width: 90%; /* Adjust the width for smaller screens */
+    }
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .custom-modal-content {
+    overflow: hidden; /* Prevent unnecessary scrollbars */
+  }
+
+  .custom-modal-body {
+    max-height: 70vh; /* Limit the height of the modal body */
+    overflow-y: auto; /* Enable vertical scrolling if content exceeds max-height */
+  }
+
+  .custom-modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    .btn-outline-secondary {
+      display: flex;
+      align-items: center;
+    }
+
+    .close {
+      font-size: 1.5rem;
+      line-height: 1;
+      color: #000;
+    }
+
+    h4 {
+      font-size: 16px;
+      padding-left: 8px;
+      color: #000000;
+    }
+
+    /* Custom styles for the copy button */
+    .copy-btn {
+      border: none;
+
+      &:hover {
+        background-color: #bdc3c7;
+        border-color: #bdc3c7;
+      }
+    }
+
+    .modal-title {
+      font-size: 1.5rem;
+      font-weight: bold;
+    }
+
+    .list-unstyled {
+      padding-left: 0;
+    }
+
+    .list-unstyled li {
+      padding: 0.5rem 0;
+    }
+  }
+}
+

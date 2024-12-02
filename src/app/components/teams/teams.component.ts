@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import {Component, HostListener, OnInit} from '@angular/core';
 import {environment} from "../../../environments/environment";
 import {GoogleDriveService} from "../../services/google-drive.service";
 import {Router} from "@angular/router";
@@ -13,9 +13,11 @@ export class TeamsComponent implements OnInit {
   fileId: string = environment.fileId;
   players: any[] = [];
   isLoading: boolean = false;
+  showModal: boolean = false;
 
   constructor(private googleDriveService: GoogleDriveService,
-              private router: Router) { }
+              private router: Router) {
+  }
 
   ngOnInit(): void {
     this.isLoading = true;
@@ -25,7 +27,7 @@ export class TeamsComponent implements OnInit {
         this.teams = this.divideTeams(this.players);
         this.isLoading = false;
       },
-      error : (err: any) => {
+      error: (err: any) => {
         this.router.navigate(['']);
       }
     });
@@ -42,13 +44,13 @@ export class TeamsComponent implements OnInit {
   getTeamHeaderClass(ind: number): string {
     switch (ind % 4) {
       case 0:
-        return 'team-red';
-      case 1:
-        return 'team-green';
-      case 2:
         return 'team-blue';
-      case 3:
+      case 1:
+        return 'team-red';
+      case 2:
         return 'team-black';
+      case 3:
+        return 'team-green';
       default:
         return '';
     }
@@ -76,7 +78,7 @@ export class TeamsComponent implements OnInit {
 
     // Number of teams (2 if available players less than 28)
     const teamCount = availablePlayers.length < 28 ? 2 : 4;
-    const teams: any[][] = Array.from({ length: teamCount }, () => []);
+    const teams: any[][] = Array.from({length: teamCount}, () => []);
 
     // If there are not enough players, distribute them directly and return
     // handle edge case :: if players <= 13
@@ -128,16 +130,22 @@ export class TeamsComponent implements OnInit {
 
   // Distribute players across teams by position
   private distributeByPosition(positionGroups: { [key: string]: any[] }, teams: any[][], teamCount: number): void {
-    for (const positionGroup of Object.values(positionGroups)) {
-      // Sort players in the position group by rating (descending)
-      positionGroup.sort((p1, p2) => p2.rating - p1.rating);
+    let playerIndex = 0;
+    let teamIndex = 0;
+    let totalPlayers = Object.values(positionGroups).reduce((sum, group) => sum + group.length, 0);
+    const maxTeamSize = Math.ceil(totalPlayers / teamCount);
 
-      // Distribute players round-robin across teams
-      let teamIndex = 0;
-      positionGroup.forEach(player => {
-        teams[teamIndex].push(player);
-        teamIndex = (teamIndex + 1) % teamCount;
-      });
+    while (playerIndex < totalPlayers) {
+      for (const positionGroup of Object.values(positionGroups)) {
+        positionGroup.forEach(player => {
+          if (teams[teamIndex].length < maxTeamSize) {
+            teams[teamIndex].push(player);
+            playerIndex++;
+            if (playerIndex >= totalPlayers) return; // Break if all players are distributed
+          }
+          teamIndex = (teamIndex + 1) % teamCount;
+        });
+      }
     }
   }
 
@@ -158,18 +166,105 @@ export class TeamsComponent implements OnInit {
         continue;
       }
 
-      // Transfer the lowest-rated player from the strongest team to the weakest team
-      const playerToMove = teams[0].pop()!;
-      teams[teams.length - 1].push(playerToMove);
+      const strongestTeam = teams[0];
+      const weakestTeam = teams[teams.length - 1];
+      let playerToMoveFromStrong = null;
+      let playerToMoveFromWeak = null;
+      let bestRatingDifference = maxRating - minRating;
+      for (const playerFromStrong of strongestTeam) {
+        for (const playerFromWeak of weakestTeam) {
+          const newStrongTeamRating = maxRating - playerFromStrong.rating + playerFromWeak.rating;
+          const newWeakTeamRating = minRating - playerFromWeak.rating + playerFromStrong.rating;
+          const newDifference = Math.abs(newStrongTeamRating - newWeakTeamRating);
+          if (newDifference < bestRatingDifference) {
+            bestRatingDifference = newDifference;
+            playerToMoveFromStrong = playerFromStrong;
+            playerToMoveFromWeak = playerFromWeak;
+          }
+        }
+      }
 
-      // Re-sort the weakest team after adding the new player
-      teams[teams.length - 1].sort((p1, p2) => p2.rating - p1.rating);
+      // Perform the best swap found
+      if (playerToMoveFromStrong && playerToMoveFromWeak) {
+        // Swap the players
+        strongestTeam.splice(strongestTeam.indexOf(playerToMoveFromStrong), 1, playerToMoveFromWeak);
+        weakestTeam.splice(weakestTeam.indexOf(playerToMoveFromWeak), 1, playerToMoveFromStrong);
+      } else {
+        // If no swap is beneficial, move the lowest-rated player from the strongest to the weakest team
+        const playerToMove = this.findLowestRatedPlayer(strongestTeam);
+        strongestTeam.splice(strongestTeam.indexOf(playerToMove), 1);
+        weakestTeam.push(playerToMove);
+        // Re-sort the weakest team after adding the new player
+        weakestTeam.sort((p1, p2) => p2.rating - p1.rating);
+      }
     }
   }
 
   // Helper method to calculate the total rating of a team
   private calculateTeamRating(team: any[]): number {
     return team.reduce((sum, player) => sum + player.rating, 0);
+  }
+
+  // Helper method to find the lowest-rated player in a team
+  private findLowestRatedPlayer(team: any[]): any {
+    return team.reduce((lowest, player) => player.rating < lowest.rating ? player : lowest);
+  }
+
+  // Open the modal
+  openModal() {
+    this.showModal = true;
+
+    // Remove any existing animation class
+    const modalElement = document.querySelector('.modal');
+    if (modalElement) {
+      modalElement.classList.remove('zoom');
+    }
+  }
+
+  // Closing the modal
+  closeModal(value?: string, event?: Event): void {
+    if (event && (event.target as HTMLElement).classList.contains('modal')) {
+      return; // Prevent closing modal by clicking on the backdrop
+    }
+    this.showModal = false;
+  }
+
+  @HostListener('document:click', ['$event'])
+  onDocumentClick(event: MouseEvent) {
+    if (this.showModal) {
+      const modalElement = document.querySelector('.modal');
+      if (modalElement && !modalElement.contains(event.target as Node)) {
+        // Trigger zoom animation
+        modalElement.classList.add('zoom');
+
+        // Remove the animation class after it completes
+        setTimeout(() => {
+          modalElement.classList.remove('zoom');
+        }, 300); // Match animation duration in CSS
+      }
+    }
+  }
+
+  async copyToClipboard(): Promise<void> {
+    try {
+      const text = this.generateTeamsText();
+      await navigator.clipboard.writeText(text);
+      alert('Copied to clipboard!');
+    } catch (err) {
+      console.error('Failed to copy text: ', err);
+    }
+  }
+
+  generateTeamsText(): string {
+    let text = '';
+    this.teams.forEach((team, index) => {
+      text += `Team ${this.getTeamName(index)}\n`;
+      team.forEach((player, index) => {
+        text += `${index + 1}. ${player.name}\n`;
+      });
+      text += '\n';
+    });
+    return text;
   }
 
 

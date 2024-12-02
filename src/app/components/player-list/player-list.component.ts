@@ -40,10 +40,6 @@ export class PlayerListComponent implements OnInit {
   }
 
   filterData(): void {
-    console.log(this.players);
-    console.log('filtered data before', this.filteredData);
-
-    console.log(this.searchValue);
     this.filteredData = this.players.filter((player) =>
       player.name.toLowerCase().includes(this.searchValue.toLowerCase())
     );

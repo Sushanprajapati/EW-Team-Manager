@@ -42,8 +42,52 @@
     <button (click)="goBack()" class="btn btn-primary mt-3">
       View Players
     </button>
+    <button (click)="openModal()" class="btn btn-primary custom-button mt-3">
+      Preview
+    </button>
     <button (click)="reshuffleTeams()" class="btn btn-secondary mt-3">
-      Reshuffle Teams
+      Reshuffle
     </button>
   </div>
 </div>
+
+
+<!-- Modal Backdrop -->
+<div *ngIf="showModal" class="modal-backdrop"></div>
+<div *ngIf="showModal" class="modal fade show d-block custom-modal" tabindex="-1" role="dialog">
+  <div class="modal-dialog modal-dialog-centered custom-modal-dialog" role="document">
+    <div class="modal-content custom-modal-content">
+      <div class="modal-header custom-modal-header">
+        <button type="button" class="btn btn-outline-secondary copy-btn" (click)="copyToClipboard()">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512" height="22" width="22" style="cursor: pointer">
+            <title>Copy Teams to Clipboard</title>
+            <path
+              d="M384 336l-192 0c-8.8 0-16-7.2-16-16l0-256c0-8.8 7.2-16 16-16l140.1 0L400 115.9 400 320c0 8.8-7.2 16-16 16zM192 384l192 0c35.3 0 64-28.7 64-64l0-204.1c0-12.7-5.1-24.9-14.1-33.9L366.1 14.1c-9-9-21.2-14.1-33.9-14.1L192 0c-35.3 0-64 28.7-64 64l0 256c0 35.3 28.7 64 64 64zM64 128c-35.3 0-64 28.7-64 64L0 448c0 35.3 28.7 64 64 64l192 0c35.3 0 64-28.7 64-64l0-32-48 0 0 32c0 8.8-7.2 16-16 16L64 464c-8.8 0-16-7.2-16-16l0-256c0-8.8 7.2-16 16-16l32 0 0-48-32 0z"/>
+          </svg>
+          <h4>Copy</h4>
+        </button>
+
+        <button type="button" class="close" (click)="closeModal()" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body custom-modal-body">
+        <div *ngIf="teams.length > 0; else noTeams" class="container">
+          <div class="row">
+            <div *ngFor="let team of teams; let i = index" class="col-12">
+              <h3>Team {{ getTeamName(i) }}</h3>
+              <ol>
+                <li *ngFor="let player of team">{{ player.name }}</li>
+              </ol>
+            </div>
+          </div>
+        </div>
+        <ng-template #noTeams>
+          <p>No teams available.</p>
+        </ng-template>
+      </div>
+    </div>
+  </div>
+</div>
+
+

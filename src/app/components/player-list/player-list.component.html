@@ -5,7 +5,10 @@
     <div class="spinner-grow text-primary" role="status">
     </div>
   </div>
-
+  <!-- Timer -->
+  <div class="d-flex justify-content-center">
+    <h5 class="timer">Vote Within: {{ timeRemaining }}</h5>
+  </div>
   <div class="d-flex justify-content-between align-items-center mb-4">
     <h2 class="text-center mb-0">Player List</h2>
     <button class="btn btn-danger btn-sm shadow-sm" (click)="signOut()">Sign Out</button>
@@ -32,22 +35,24 @@
       </tr>
       </thead>
       <tbody>
-        <tr *ngFor="let player of filteredData" (click)="openModal(player)">
-          <td>{{ player.name }}</td>
-          <td>{{ player.position }}</td>
-          <td style="padding-left: 2rem">
-            <ng-container *ngIf="player.available === 'yes'; else cross">
-              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512" height="25" width="25">
-                <path fill="#0cf51c" d="M438.6 105.4c12.5 12.5 12.5 32.8 0 45.3l-256 256c-12.5 12.5-32.8 12.5-45.3 0l-128-128c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0L160 338.7 393.4 105.4c12.5-12.5 32.8-12.5 45.3 0z"/>
-              </svg>
-            </ng-container>
-            <ng-template #cross>
-              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512" height="25" width="25">
-                <path fill="#f01a30" d="M342.6 150.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L192 210.7 86.6 105.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3L146.7 256 41.4 361.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0L192 301.3 297.4 406.6c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L237.3 256 342.6 150.6z"/>
-              </svg>
-            </ng-template>
-          </td>
-        </tr>
+      <tr *ngFor="let player of filteredData" (click)="openModal(player)">
+        <td>{{ player.name }}</td>
+        <td>{{ player.position }}</td>
+        <td style="padding-left: 2rem">
+          <ng-container *ngIf="player.available === 'yes'; else cross">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512" height="25" width="25">
+              <path fill="#0cf51c"
+                    d="M438.6 105.4c12.5 12.5 12.5 32.8 0 45.3l-256 256c-12.5 12.5-32.8 12.5-45.3 0l-128-128c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0L160 338.7 393.4 105.4c12.5-12.5 32.8-12.5 45.3 0z"/>
+            </svg>
+          </ng-container>
+          <ng-template #cross>
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512" height="25" width="25">
+              <path fill="#f01a30"
+                    d="M342.6 150.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L192 210.7 86.6 105.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3L146.7 256 41.4 361.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0L192 301.3 297.4 406.6c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L237.3 256 342.6 150.6z"/>
+            </svg>
+          </ng-template>
+        </td>
+      </tr>
       </tbody>
     </table>
   </div>
@@ -69,6 +74,7 @@
           <span aria-hidden="true" style="font-size: 2rem">&times;</span>
         </button>
       </div>
+      <ng-container *ngIf="!isTimeExceeded; else timeExceeded">
       <div class="modal-body">
         <h5 class="modal-title">Available for Game Tonight ?</h5>
       </div>
@@ -76,6 +82,13 @@
         <button type="button" class="btn btn-primary" (click)="closeModal('yes')">Yes</button>
         <button type="button" class="btn btn-danger ms-3" (click)="closeModal('no')">No</button>
       </div>
+      </ng-container>
+
+      <ng-template #timeExceeded>
+        <div class="modal-body">
+          <h5 class="modal-title">Sorry, Time To Vote Has Ended!</h5>
+        </div>
+      </ng-template>
     </div>
   </div>
 </div>

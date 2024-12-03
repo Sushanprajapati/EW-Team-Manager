@@ -13,10 +13,12 @@ body {
 .container {
   margin: 30px auto;
   max-width: 800px;
+
   .logo {
     height: 140px;
     width: 140px;
   }
+
   p {
     letter-spacing: 1.5px;
     margin-top: 2rem;
@@ -27,10 +29,12 @@ body {
 
 .div-align-center {
   text-align: center;
+
   a {
     cursor: pointer;
   }
-  a:hover svg path{
+
+  a:hover svg path {
     fill: rgba(222, 31, 31, 0.8);
     transition: 0.25s ease-in;
   }
@@ -196,7 +200,7 @@ h2 {
 
 /* Media Query for mobile devices */
 @media (max-width: 767px) {
-  .p-toast{
+  .p-toast {
     max-width: 90%; /* Reduce width on mobile */
     width: 90%; /* Set width to 90% for mobile */
   }
@@ -204,8 +208,16 @@ h2 {
 
 /* For even smaller screens */
 @media (max-width: 480px) {
-  .p-toast{
+  .p-toast {
     max-width: 85%; /* Even smaller for very small screens */
     width: 85%; /* Make the toast box smaller */
   }
+}
+
+/* Timer styles */
+.timer {
+  text-align: center;
+  margin-top: -2rem;
+  font-size: 16px;
+  font-weight: bold;
 }

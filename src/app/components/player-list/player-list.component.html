@@ -6,14 +6,28 @@
     </div>
   </div>
   <!-- Timer -->
-  <div class="d-flex justify-content-center">
-    <h5 class="timer">Vote Within: {{ timeRemaining }}</h5>
-  </div>
+  <ng-container *ngIf="showTimer; else playAround">
+    <div  class="d-flex justify-content-center">
+      <h5 class="timer">Vote Within: {{ timeRemaining }}</h5>
+    </div>
+  </ng-container>
+  <ng-template #playAround>
+    <div  class="d-flex justify-content-center">
+      <h5 class="title blink-text">Play-around for now. Votes will only be saved 24 hours prior to the game.</h5>
+    </div>
+  </ng-template>
+
   <div class="d-flex justify-content-between align-items-center mb-4">
     <h2 class="text-center mb-0">Player List</h2>
     <button class="btn btn-danger btn-sm shadow-sm" (click)="signOut()">Sign Out</button>
   </div>
-  <div class="d-flex justify-content-center">
+
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <button class="btn btn-primary btn-sm shadow-sm" (click)="openModal('addPlayer')">Add Extra Player</button>
+  </div>
+
+  <div class="d-flex justify-content-between align-items-center">
+    <h5 class="total">Extra Players In -> {{findTotalPlayers()}}</h5>
     <h5 class="total">Total Players In -> {{findTotalPlayers()}}</h5>
   </div>
   <div class="search-box mb-3">
@@ -35,7 +49,7 @@
       </tr>
       </thead>
       <tbody>
-      <tr *ngFor="let player of filteredData" (click)="openModal(player)">
+      <tr *ngFor="let player of filteredData" (click)="openModal('playerAvailability', player)">
         <td>{{ player.name }}</td>
         <td>{{ player.position }}</td>
         <td style="padding-left: 2rem">
@@ -56,7 +70,7 @@
       </tbody>
     </table>
   </div>
-  <button routerLink="/teams" class="btn btn-primary shadow-sm mt-3">
+  <button (click)="goToTeam()" class="btn btn-primary shadow-sm mt-3">
     View Teams
   </button>
 </div>
@@ -64,13 +78,94 @@
 <!-- Modal Backdrop -->
 <div *ngIf="showModal" class="modal-backdrop"></div>
 
-<!-- Modal -->
-<div *ngIf="showModal" class="modal fade show d-block" tabindex="-1" role="dialog">
+<!-- Player availability Modal -->
+<div *ngIf="showAddPlayerModal" class="modal fade show d-block" tabindex="-1" role="dialog">
+  <div class="modal-dialog" role="document">
+    <div class="modal-content">
+      <div class="modal-header d-flex justify-content-between">
+        <h5 class="modal-title">Add Player</h5>
+        <button type="button" class="close" (click)="closeModal('addPlayer')">
+          <span aria-hidden="true" style="font-size: 2rem">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <form [formGroup]="addPlayerForm">
+          <div class="form-group">
+            <label for="name">Name</label>
+            <input required type="text" class="form-control" id="name" placeholder="Player Name" formControlName="name">
+            <span
+              *ngIf="
+                    submitted ||
+                    form['name'].dirty ||
+                    form['name'].touched" class="text-danger">
+                <small *ngIf="form['name'].errors && form['name'].errors?.['required']">Name is required !</small>
+                </span>
+          </div>
+
+          <div class="form-group mt-3">
+            <label >Position</label>
+            <select id="position" class="form-select" formControlName="position">
+              <option value="" disabled selected hidden>Select a position</option>
+              <option value="Defender">Defender</option>
+              <option value="Mid-Fielder">Mid-Fielder</option>
+              <option value="Forward">Forward</option>
+            </select>
+            <span
+              *ngIf="
+                    submitted ||
+                    form['position'].dirty ||
+                    form['position'].touched || form['position'].value === ''" class="text-danger">
+                <small *ngIf="submitted && form['position'].value === ''">Position is required !</small>
+                </span>
+          </div>
+          <div class="form-group mt-3">
+            <div class="d-flex justify-content-between">
+              <label for="rating">Estimated Rating (out of 10)</label>
+              <div class="form-control" style="padding:5px; width: 60px; text-align: center;">
+                {{ this.addPlayerForm?.get('rating')?.value }}
+              </div>
+            </div>
+            <input type="range" class="form-range mt-2" min="1" max="10" step="0.5" id="rating" formControlName="rating">
+            <span
+              *ngIf="
+                    submitted ||
+                    form['rating'].dirty ||
+                    form['rating'].touched" class="text-danger">
+                <small *ngIf="form['rating'].errors && form['rating'].errors?.['required']">Rating is required !</small>
+                </span>
+          </div>
+          <div class="form-group mt-3">
+            <label for="addedBy">Added By</label>
+            <select id="addedBy" class="form-select" formControlName="addedBy">
+              <option value="" disabled selected hidden>Choose Player</option>
+              <option *ngFor="let player of this.players" [value]="player?.name">
+                {{player?.name}}
+              </option>
+            </select>
+            <span
+              *ngIf="
+                    submitted ||
+                    form['addedBy'].dirty ||
+                    form['addedBy'].touched" class="text-danger">
+                <small *ngIf="submitted && form['addedBy'].value === ''">Required !</small>
+                </span>
+          </div>
+        </form>
+      </div>
+      <div class="modal-body d-flex justify-content-center">
+        <button type="button" class="btn btn-primary" (click)="addPlayer()">Save</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Player availability Modal -->
+<div *ngIf="showAvailabilityModal" class="modal fade show d-block" tabindex="-1" role="dialog">
   <div class="modal-dialog" role="document">
     <div class="modal-content">
       <div class="modal-header d-flex justify-content-between">
         <h5 class="modal-title">{{this.selectedPlayer?.name}}</h5>
-        <button type="button" class="close" (click)="closeModal()">
+        <button type="button" class="close" (click)="closeModal('playerAvailability')">
           <span aria-hidden="true" style="font-size: 2rem">&times;</span>
         </button>
       </div>
@@ -79,8 +174,8 @@
         <h5 class="modal-title">Available for Game Tonight ?</h5>
       </div>
       <div class="modal-body d-flex justify-content-center">
-        <button type="button" class="btn btn-primary" (click)="closeModal('yes')">Yes</button>
-        <button type="button" class="btn btn-danger ms-3" (click)="closeModal('no')">No</button>
+        <button type="button" class="btn btn-primary" (click)="closeModal('playerAvailability', 'yes')">Yes</button>
+        <button type="button" class="btn btn-danger ms-3" (click)="closeModal('playerAvailability', 'no')">No</button>
       </div>
       </ng-container>
 

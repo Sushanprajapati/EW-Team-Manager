@@ -27,8 +27,8 @@
   </div>
 
   <div class="d-flex justify-content-between align-items-center">
-    <h5 class="total">Extra Players In -> {{findTotalPlayers()}}</h5>
-    <h5 class="total">Total Players In -> {{findTotalPlayers()}}</h5>
+    <h5 class="total">Extra Players -> {{findTotalPlayers('extra')}}</h5>
+    <h5 class="total">Members In -> {{findTotalPlayers('member')}}</h5>
   </div>
   <div class="search-box mb-3">
     <input
@@ -39,7 +39,41 @@
       placeholder="Search by name..."
     />
   </div>
-  <div>
+
+  <div *ngIf="this.extraPlayers.length > 0">
+    <div class="d-flex justify-content-center mt-3">
+    <h5 style="font-size: 14px;font-weight: bold">Extra Players</h5>
+    </div>
+    <table class="table table-hover rounded table-striped table-container">
+      <thead class="table-light">
+      <tr>
+        <th>Name</th>
+        <th>Position</th>
+        <th>Added By</th>
+        <th>Available</th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr *ngFor="let player of extraPlayers" (click)="openModal('addPlayer', player)">
+        <td>{{ player.name }}</td>
+        <td>{{ player.position }}</td>
+        <td>{{ player.addedBy }}</td>
+        <td style="padding-left: 2rem">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512" height="25" width="25">
+            <path fill="#0cf51c"
+                  d="M438.6 105.4c12.5 12.5 12.5 32.8 0 45.3l-256 256c-12.5 12.5-32.8 12.5-45.3 0l-128-128c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0L160 338.7 393.4 105.4c12.5-12.5 32.8-12.5 45.3 0z"/>
+          </svg>
+        </td>
+      </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div *ngIf="this.filteredData.length > 0">
+    <div *ngIf="this.extraPlayers.length > 0" class="d-flex justify-content-center mt-4">
+      <h5 style="font-size: 14px;font-weight: bold">Member Players</h5>
+    </div>
+
     <table class="table table-hover rounded table-striped table-container">
       <thead class="table-light">
       <tr>
@@ -83,7 +117,7 @@
   <div class="modal-dialog" role="document">
     <div class="modal-content">
       <div class="modal-header d-flex justify-content-between">
-        <h5 class="modal-title">Add Player</h5>
+        <h5 class="modal-title">{{isEditExtraPlayer ? 'Edit' : 'Add'}} Player</h5>
         <button type="button" class="close" (click)="closeModal('addPlayer')">
           <span aria-hidden="true" style="font-size: 2rem">&times;</span>
         </button>
@@ -152,7 +186,8 @@
           </div>
         </form>
       </div>
-      <div class="modal-body d-flex justify-content-center">
+      <div class="modal-body d-flex justify-content-between">
+        <button *ngIf="isEditExtraPlayer" type="button" class="btn btn-danger" (click)="deleteExtraPlayer()">Delete Player</button>
         <button type="button" class="btn btn-primary" (click)="addPlayer()">Save</button>
       </div>
     </div>

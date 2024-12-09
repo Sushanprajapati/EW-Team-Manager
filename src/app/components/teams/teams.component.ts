@@ -14,13 +14,61 @@ export class TeamsComponent implements OnInit {
   players: any[] = [];
   isLoading: boolean = false;
   showModal: boolean = false;
+  nextEvent: Date = new Date();
+
 
   constructor(private googleDriveService: GoogleDriveService,
               private router: Router) {
+    this.nextTuesdayEvent();
   }
 
   ngOnInit(): void {
     this.isLoading = true;
+    this.loadPlayers();
+  }
+
+  nextTuesdayEvent() : void {
+    const now = new Date();
+    let nextTuesday = new Date();
+    // Calculate days to next Tuesday
+    const daysToTuesday = (2 + 7 - now.getDay()) % 7;
+    nextTuesday.setDate(now.getDate() + daysToTuesday);
+    // Set the time to 7:00 PM
+    nextTuesday.setHours(19, 0, 0, 0);
+    // If it's already past 7:00 PM on Tuesday, move to the next Tuesday
+    if (now > nextTuesday) {
+      nextTuesday.setDate(nextTuesday.getDate() + 7);
+    }
+    this.nextEvent = nextTuesday;
+  }
+
+  loadPlayers() {
+    const now = new Date();
+    const timeDifference = this.nextEvent.getTime() - now.getTime();
+    const twentyFourHours = 24 * 60 * 60 * 1000; // 24 hours in milliseconds
+
+    if (timeDifference > twentyFourHours) {
+      this.loadPlayersFromLocalStorage();
+    } else {
+      this.loadPlayersFromGoogleDrive();
+    }
+  }
+
+  loadPlayersFromLocalStorage(): void {
+    const localStorageData = localStorage.getItem('players');
+    const localStorageTimestamp = localStorage.getItem('players_timestamp');
+    const twentyMinutes = 20 * 60 * 1000; // 20 minutes in ms
+    const now = new Date().getTime();
+
+    if (localStorageData && localStorageTimestamp &&
+      now - parseInt(localStorageTimestamp) < twentyMinutes) {
+      this.players = JSON.parse(localStorageData);
+    }
+    this.teams = this.divideTeams(this.players);
+    this.isLoading = false;
+  }
+
+  loadPlayersFromGoogleDrive(): void {
     this.googleDriveService.loadFile(this.fileId).subscribe({
       next: (data: string) => {
         this.players = JSON.parse(data);
@@ -38,7 +86,8 @@ export class TeamsComponent implements OnInit {
   }
 
   reshuffleTeams(): void {
-    window.location.reload();
+    this.isLoading = true;
+    this.loadPlayers();
   }
 
   getTeamHeaderClass(ind: number): string {

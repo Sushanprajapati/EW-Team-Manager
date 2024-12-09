@@ -17,6 +17,7 @@ export class PlayerListComponent implements OnInit {
   fileId: string = environment.fileId;
   players: any[] = [];
   filteredData: any[] = [];
+  extraPlayers: any[] = [];
   searchValue: string = '';
   isLoading: boolean = false;
   showModal: boolean = false;
@@ -27,9 +28,10 @@ export class PlayerListComponent implements OnInit {
   showAddPlayerModal: boolean = false;
   showAvailabilityModal: boolean = false;
   submitted: boolean = false;
+  isEditExtraPlayer: boolean = false;
   nextEvent: Date = new Date();
 
-  positions: any[] =  ['Defender', 'Mid-Fielder', 'Forward'];
+  positions: any[] = ['Defender', 'Mid-Fielder', 'Forward'];
 
   addPlayerForm: FormGroup = new FormGroup({});
 
@@ -43,25 +45,18 @@ export class PlayerListComponent implements OnInit {
     this.isLoading = true;
     this.buildForm();
     this.nextTuesdayEvent();
-    this.googleDriveService.loadFile(this.fileId).subscribe({
-      next: (data: string) => {
-        this.players = JSON.parse(data);
-        this.players.sort((a, b) => a.name.localeCompare(b.name)); // Sort players by name
-
-        this.checkAndUpdateAvailability();
-
-        this.filteredData = [...this.players];
-        this.isLoading = false;
-      },
-      error: (err: any) => {
-        this.router.navigate(['']);
-      }
-    });
-    // Test Function
-    // this.setNextEvent();
-
     this.calculateTimeRemaining();
     setInterval(() => this.calculateTimeRemaining(), 1000); // Update timer every second
+
+    const now = new Date().getTime();
+    const twentyFourHours = 24 * 60 * 60 * 1000; //24 hr in ms
+    const timeDifference = this.nextEvent.getTime() - now;
+
+    if (timeDifference > twentyFourHours) {
+      this.loadDataFromLocalStorage();
+    } else {
+      this.loadDataFromGoogleDrive();
+    }
   }
 
   get form(): { [key: string]: AbstractControl } {
@@ -77,19 +72,53 @@ export class PlayerListComponent implements OnInit {
     })
   }
 
-  nextTuesdayEvent() : void {
+  nextTuesdayEvent(): void {
     const now = new Date();
     let nextTuesday = new Date();
     // Calculate days to next Tuesday
     const daysToTuesday = (2 + 7 - now.getDay()) % 7;
     nextTuesday.setDate(now.getDate() + daysToTuesday);
-    // Set the time to 7:00 PM
-    nextTuesday.setHours(19, 0, 0, 0);
-    // If it's already past 7:00 PM on Tuesday, move to the next Tuesday
+    // Set the time to 8:00 PM
+    nextTuesday.setHours(20, 0, 0, 0);
+    // If it's already past 8:00 PM on Tuesday, move to the next Tuesday
     if (now > nextTuesday) {
       nextTuesday.setDate(nextTuesday.getDate() + 7);
     }
     this.nextEvent = nextTuesday;
+  }
+
+  loadDataFromLocalStorage(): void {
+    const localStorageData = localStorage.getItem('players');
+    const localStorageTimeStamp = localStorage.getItem('players_timestamp');
+    const twentyMinutes = 20 * 60 * 1000; //20 mins in ms
+    const now = new Date().getTime();
+
+    if (localStorageData && localStorageTimeStamp &&
+      (now - parseInt(localStorageTimeStamp) < twentyMinutes)) {
+      this.players = JSON.parse(localStorageData);
+      this.filteredData = this.players?.filter(player => player.addedBy === 'N/A');
+      this.extraPlayers = this.players?.filter(player => player.addedBy != 'N/A');
+      this.isLoading = false;
+    } else {
+      this.loadDataFromGoogleDrive();
+    }
+  }
+
+  loadDataFromGoogleDrive(): void {
+    this.googleDriveService.loadFile(this.fileId).subscribe({
+      next: (data: string) => {
+        this.players = JSON.parse(data).sort((a: any, b: any) => a.name.localeCompare(b.name));
+
+        this.filteredData = this.players.filter(player => player.addedBy === 'N/A');
+        this.extraPlayers = this.players.filter(player => player.addedBy != 'N/A');
+
+        this.checkAndUpdateAvailability();
+        this.isLoading = false;
+      },
+      error: (err: any) => {
+        this.router.navigate(['']);
+      }
+    });
   }
 
   checkAndUpdateAvailability(): void {
@@ -98,28 +127,25 @@ export class PlayerListComponent implements OnInit {
     const twentyFourHours = 24 * 60 * 60 * 1000; // 24 hours in milliseconds
 
     if (timeDifference > twentyFourHours) {
-      this.players = this.players.map(player => ({
-        ...player, available: 'no'}));
-      const fileContent = JSON.stringify(this.players);
-      // Save the updated data to Google Drive
-      this.updateFile(fileContent);
+      this.players = this.players.filter(player => player.addedBy === 'N/A').map(player => ({
+        ...player, available: 'no'
+      }));
+      this.saveChangesLocally();
     }
   }
 
-  // Test
-  // setNextEvent() {
-  //   const now = new Date();
-  //   this.nextEvent = new Date(now.getTime() + 10000); // 10 seconds from now
-  // }
+  saveChangesLocally(): void {
+    localStorage.setItem('players', JSON.stringify(this.players));
+    localStorage.setItem('players_timestamp', new Date().getTime().toString());
+    this.filteredData = this.players.filter(player => player.addedBy === 'N/A');
+    this.extraPlayers = this.players.filter(player => player.addedBy != 'N/A');
+  }
 
   calculateTimeRemaining() {
     const now = new Date();
     const timeDifference = this.nextEvent.getTime() - now.getTime();
-
-    // const timeDifference = this.nextEvent.getTime() - now.getTime(); // testing
-
     const twentyFourHours = 24 * 60 * 60 * 1000; // 24 hours in milliseconds
-    this.showTimer = timeDifference <= twentyFourHours ? true : false;
+    this.showTimer = timeDifference <= twentyFourHours;
 
     if (timeDifference <= 0) {
       this.timeRemaining = '0h 0m 0s';
@@ -134,36 +160,44 @@ export class PlayerListComponent implements OnInit {
 
     // Check if time has exceeded
     this.isTimeExceeded = now > this.nextEvent;
-
-    // this.isTimeExceeded = timeDifference <= 0; // testing
   }
 
   filterData(): void {
     this.filteredData = this.players.filter((player) =>
-      player.name.toLowerCase().includes(this.searchValue.toLowerCase())
-    );
+      player.name.toLowerCase().includes(this.searchValue.toLowerCase()) && player.addedBy === 'N/A');
+    this.extraPlayers = this.players.filter((player) =>
+      player.name.toLowerCase().includes(this.searchValue.toLowerCase()) && player.addedBy != 'N/A');
   }
 
-  findTotalPlayers(): number {
-    return this.players?.filter((val) => val?.available === 'yes').length;
+  findTotalPlayers(value: string): number {
+    if (value === 'extra') {
+      return this.extraPlayers?.length;
+    } else if (value === 'member'){
+      return this.filteredData?.filter((val) => val?.available === 'yes').length;
+    } else {
+      return this.players?.filter((val) => val?.available === 'yes').length;
+    }
   }
 
   signOut(): void {
     // Clear localStorage
-    localStorage.removeItem('accessToken');
-    localStorage.removeItem('tokenExpiryTime');
-
+    localStorage.clear();
     // Reload the page to clear localStorage
     window.location.reload()
   }
 
   // Open the modal
   openModal(uniqueValue: string, player ?: any) {
-    if (uniqueValue === 'playerAvailability'){
+    if (uniqueValue === 'playerAvailability') {
       this.selectedPlayer = player;
       this.showAvailabilityModal = true;
     } else {
       this.showAddPlayerModal = true;
+      if (player) {
+        this.selectedPlayer = player;
+        this.isEditExtraPlayer = true;
+        this.patchPlayerData(player);
+      }
     }
     this.showModal = true;
 
@@ -172,6 +206,13 @@ export class PlayerListComponent implements OnInit {
     if (modalElement) {
       modalElement.classList.remove('zoom');
     }
+  }
+
+  patchPlayerData(player: any) : void {
+    this.addPlayerForm.get('name')?.patchValue(player?.name);
+    this.addPlayerForm.get('position')?.patchValue(player?.position);
+    this.addPlayerForm.get('rating')?.patchValue(player?.rating);
+    this.addPlayerForm.get('addedBy')?.patchValue(player?.addedBy);
   }
 
   // Closing the modal
@@ -184,6 +225,7 @@ export class PlayerListComponent implements OnInit {
     }
     this.showAvailabilityModal = false;
     this.showAddPlayerModal = false;
+    this.isEditExtraPlayer = false;
     this.showModal = false;
     this.submitted = false;
 
@@ -212,7 +254,6 @@ export class PlayerListComponent implements OnInit {
     if (!this.selectedPlayer) return;
 
     this.isLoading = true;
-
     const parsedPlayersData = [...this.players];
 
     // Find the player in the existing data and update availability
@@ -221,16 +262,99 @@ export class PlayerListComponent implements OnInit {
       parsedPlayersData[playerIndex].available = availability;
     }
 
-    // Save the updated data to Google Drive
-    const fileContent = JSON.stringify(parsedPlayersData);
-    this.updateFile(fileContent);
+    this.beforeSaving(parsedPlayersData, 'playerAvailability', 'updated');
   }
 
-  updateFile(fileContent: any) {
+  addPlayer(): void {
+    this.submitted = true;
+    if (this.addPlayerForm.valid
+      && this.form['position'].value != ''
+      && this.form['addedBy'].value != '') {
+
+      this.isLoading = true;
+
+      let parsedPlayersData: any[] = [...this.players];
+
+      const addedPlayerData = {
+        "name": this.addPlayerForm?.get('name')?.value,
+        "position": this.addPlayerForm?.get('position')?.value,
+        "rating": this.addPlayerForm?.get('rating')?.value,
+        "available": "yes",
+        "addedBy": this.addPlayerForm?.get('addedBy')?.value,
+        "dateAdded": new Date()
+      }
+
+      if (!this.isEditExtraPlayer) {
+        // Check if player with the same name already exists
+        const playerExists = parsedPlayersData.some(player =>
+          player.name.toLowerCase() === addedPlayerData.name.toLowerCase());
+        if (playerExists) {
+          this.toastService.add({
+            severity: 'error',
+            summary: 'Oops',
+            detail: 'Player with the same name already exists.'
+          });
+          this.isLoading = false;
+          return;
+        }
+
+        parsedPlayersData.push(addedPlayerData);
+      } else {
+        // Edit the extra player's info
+        const playerIndex = parsedPlayersData?.findIndex((player: any) => player?.name === this.selectedPlayer?.name);
+        if (playerIndex !== -1) {
+          parsedPlayersData[playerIndex].name = addedPlayerData?.name;
+          parsedPlayersData[playerIndex].position = addedPlayerData?.position;
+          parsedPlayersData[playerIndex].rating = addedPlayerData?.rating;
+          parsedPlayersData[playerIndex].available = addedPlayerData?.available;
+          parsedPlayersData[playerIndex].addedBy = addedPlayerData?.addedBy;
+          parsedPlayersData[playerIndex].dateAdded = addedPlayerData?.dateAdded;
+        }
+      }
+
+      this.beforeSaving(parsedPlayersData, 'addPlayer', this.isEditExtraPlayer ? 'updated' : 'added');
+    } else {
+      this.toastService.add({severity: 'error', summary: 'Error', detail: 'Please Fill in the Details Correctly.'});
+    }
+  }
+
+  deleteExtraPlayer() : void {
+    this.isLoading = true;
+    let parsedPlayersData: any[] = [...this.players];
+
+    // Get the index of player in playerlist
+    const playerIndex = parsedPlayersData.findIndex(player =>
+      player.name.toLowerCase() === this.addPlayerForm?.get('name')?.value?.toLowerCase());
+
+    // Remove the player
+    parsedPlayersData.splice(playerIndex,1);
+    this.beforeSaving(parsedPlayersData, 'deletePlayer', 'deleted');
+  }
+
+  beforeSaving(parsedPlayersData: any, modalType: string, msg: string): void {
+    const now = new Date();
+    const timeDifference = this.nextEvent.getTime() - now.getTime();
+    const twentyFourHours = 24 * 60 * 60 * 1000;
+    if (timeDifference <= twentyFourHours) {
+      this.saveToGoogleDrive(JSON.stringify(parsedPlayersData));
+    } else {
+      this.players = parsedPlayersData;
+      this.filteredData = this.players.filter(player => player.addedBy === 'N/A');
+      this.extraPlayers = this.players.filter(player => player.addedBy != 'N/A');
+      this.saveChangesLocally();
+      this.isLoading = false;
+      this.toastService.add({ severity: 'success', summary: 'Success', detail: 'Player ' + msg + ' successfully.' });
+    }
+    this.closeModal(modalType);
+  }
+
+  saveToGoogleDrive(fileContent: any) {
     this.googleDriveService.updateFile(this.fileId, fileContent).subscribe({
       next: () => {
         this.isLoading = false;
-        this.closeModal('playerAvailability');
+        this.players = JSON.parse(fileContent);
+        this.filteredData = this.players.filter(player => player.addedBy === 'N/A');
+        this.extraPlayers = this.players.filter(player => player.addedBy != 'N/A');
         this.toastService.add({severity: 'success', summary: 'Success', detail: 'Info. Updated Successfully', life: 0});
       },
       error: (err: any) => {
@@ -242,15 +366,10 @@ export class PlayerListComponent implements OnInit {
   }
 
   goToTeam(): void {
-    if (this.findTotalPlayers() < 10) {
+    if (this.findTotalPlayers('total') < 10) {
       this.toastService.add({severity: 'error', summary: 'Sorry', detail: 'Atleast 10 players needed to form teams.'});
     } else {
       this.router.navigate(['/teams']);
     }
   }
-
-  addPlayer(): void {
-    this.submitted = true;
-  }
-
 }

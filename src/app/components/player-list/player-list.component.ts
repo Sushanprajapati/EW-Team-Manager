@@ -231,6 +231,8 @@ export class PlayerListComponent implements OnInit {
 
     this.buildForm();
     this.selectedPlayer = null;
+    this.searchValue = '';
+    this.filterData();
   }
 
   @HostListener('document:click', ['$event'])

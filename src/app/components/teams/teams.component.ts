@@ -1,7 +1,7 @@
 import {Component, HostListener, OnInit} from '@angular/core';
 import {environment} from "../../../environments/environment";
 import {GoogleDriveService} from "../../services/google-drive.service";
-import {Router} from "@angular/router";
+import {ActivatedRoute, Router} from "@angular/router";
 
 @Component({
   selector: 'app-teams',
@@ -15,14 +15,18 @@ export class TeamsComponent implements OnInit {
   isLoading: boolean = false;
   showModal: boolean = false;
   nextEvent: Date = new Date();
-
+  teamCount: number = 4;
 
   constructor(private googleDriveService: GoogleDriveService,
-              private router: Router) {
+              private router: Router,
+              private activatedRoute: ActivatedRoute) {
     this.nextTuesdayEvent();
   }
 
   ngOnInit(): void {
+    this.activatedRoute.queryParams.subscribe(params => {
+      this.teamCount = params['numberOfTeams'];
+    });
     this.isLoading = true;
     this.loadPlayers();
   }
@@ -126,7 +130,7 @@ export class TeamsComponent implements OnInit {
     const availablePlayers = players.filter((player: any) => player.available.toLowerCase() === 'yes');
 
     // Number of teams (2 if available players less than 28)
-    const teamCount = availablePlayers.length < 28 ? 2 : 4;
+    const teamCount = this.teamCount;
     const teams: any[][] = Array.from({length: teamCount}, () => []);
 
     // If there are not enough players, distribute them directly and return

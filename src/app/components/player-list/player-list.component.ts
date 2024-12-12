@@ -367,11 +367,11 @@ export class PlayerListComponent implements OnInit {
     });
   }
 
-  goToTeam(): void {
+  goToTeam(teamCount: number): void {
     if (this.findTotalPlayers('total') < 10) {
       this.toastService.add({severity: 'error', summary: 'Sorry', detail: 'Atleast 10 players needed to form teams.'});
     } else {
-      this.router.navigate(['/teams']);
+      this.router.navigate(['/teams'], {queryParams: {numberOfTeams: teamCount}});
     }
   }
 }

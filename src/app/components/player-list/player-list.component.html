@@ -12,8 +12,13 @@
     </div>
   </ng-container>
   <ng-template #playAround>
-    <div  class="d-flex justify-content-center">
-      <h5 class="title blink-text">Play-around for now. Votes will only be saved 24 hours prior to the game.</h5>
+    <div  class="d-flex flex-column justify-content-center">
+      <div class="mb-4">
+        <h5 class="title blink-text">Play-around for now. Votes will only be saved 24 hours prior to the game.</h5>
+      </div>
+      <div>
+        <h5 class="title blink-text">Session Time: 20 min only.</h5>
+      </div>
     </div>
   </ng-template>
 
@@ -104,9 +109,36 @@
       </tbody>
     </table>
   </div>
-  <button (click)="goToTeam()" class="btn btn-primary shadow-sm mt-3">
-    View Teams
-  </button>
+
+  <!-- Conditional Dropdown -->
+  <div class="mt-3">
+    <ng-container *ngIf="findTotalPlayers('extra') + findTotalPlayers('member') >= 28; else dropdownTemplate">
+      <button class="btn btn-primary shadow-sm" (click)="goToTeam(4)">
+        View Teams
+      </button>
+    </ng-container>
+
+    <ng-template #dropdownTemplate>
+      <div class="dropend">
+        <button class="btn btn-primary shadow-sm dropdown-toggle" type="button"
+                data-bs-toggle="dropdown" aria-expanded="false">
+          View Teams
+        </button>
+        <ul class="dropdown-menu" style="cursor: pointer;">
+          <li>
+            <a class="dropdown-item" (click)="goToTeam(2)">
+              2 Teams
+            </a>
+          </li>
+          <li>
+            <a class="dropdown-item" (click)="goToTeam(4)">
+              4 Teams
+            </a>
+          </li>
+        </ul>
+      </div>
+    </ng-template>
+  </div>
 </div>
 
 <!-- Modal Backdrop -->

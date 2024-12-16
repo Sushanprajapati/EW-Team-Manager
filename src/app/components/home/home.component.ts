@@ -12,6 +12,7 @@ export class HomeComponent implements OnInit {
   fileId = environment.fileId; // Replace with your file ID from Google Drive
   fileContent: string | null = null;
   isLoading: boolean = false;
+  currentYear = new Date();
 
   constructor(private googleDriveService: GoogleDriveService,
               private router: Router) {}

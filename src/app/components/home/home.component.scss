@@ -1,0 +1,19 @@
+html, body {
+  height: 100%;
+  margin: 0;
+}
+
+.main {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.container.content {
+  flex: 1;
+}
+
+.footer {
+  text-align: center;
+  padding: 1rem;
+}

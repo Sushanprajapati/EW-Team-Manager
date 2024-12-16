@@ -10,13 +10,15 @@ import { HomeComponent } from './components/home/home.component';
 import {FormsModule, ReactiveFormsModule} from "@angular/forms";
 import {ToastModule} from "primeng/toast";
 import {BrowserAnimationsModule} from "@angular/platform-browser/animations";
+import { PrivacyPolicyComponent } from './components/privacy-policy/privacy-policy.component';
 
 @NgModule({
   declarations: [
     AppComponent,
     PlayerListComponent,
     TeamsComponent,
-    HomeComponent
+    HomeComponent,
+    PrivacyPolicyComponent
   ],
   imports: [
     BrowserModule,
